@@ -12,7 +12,7 @@ using PuntoVenta.Infrastructure.Implementations.DbContexts;
 namespace PuntoVenta.Infrastructure.Migrations
 {
     [DbContext(typeof(PuntoVentaContext))]
-    [Migration("20261207123250_InitialCreate")]
+    [Migration("20261210204455_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -138,7 +138,7 @@ namespace PuntoVenta.Infrastructure.Migrations
                     b.HasIndex("VentaId")
                         .IsUnique();
 
-                    b.ToTable("Factura");
+                    b.ToTable("Facturas");
                 });
 
             modelBuilder.Entity("PuntoVenta.Domain.Models.Producto", b =>

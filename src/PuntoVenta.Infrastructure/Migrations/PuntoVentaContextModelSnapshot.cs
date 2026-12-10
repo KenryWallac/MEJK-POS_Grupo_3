@@ -135,7 +135,7 @@ namespace PuntoVenta.Infrastructure.Migrations
                     b.HasIndex("VentaId")
                         .IsUnique();
 
-                    b.ToTable("Factura");
+                    b.ToTable("Facturas");
                 });
 
             modelBuilder.Entity("PuntoVenta.Domain.Models.Producto", b =>
