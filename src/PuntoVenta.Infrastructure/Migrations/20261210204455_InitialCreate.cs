@@ -114,7 +114,7 @@ namespace PuntoVenta.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Factura",
+                name: "Facturas",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -126,9 +126,9 @@ namespace PuntoVenta.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Factura", x => x.Id);
+                    table.PrimaryKey("PK_Facturas", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Factura_Ventas_VentaId",
+                        name: "FK_Facturas_Ventas_VentaId",
                         column: x => x.VentaId,
                         principalTable: "Ventas",
                         principalColumn: "Id",
@@ -146,8 +146,8 @@ namespace PuntoVenta.Infrastructure.Migrations
                 column: "VentaId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Factura_VentaId",
-                table: "Factura",
+                name: "IX_Facturas_VentaId",
+                table: "Facturas",
                 column: "VentaId",
                 unique: true);
 
@@ -169,7 +169,7 @@ namespace PuntoVenta.Infrastructure.Migrations
                 name: "DetallesVenta");
 
             migrationBuilder.DropTable(
-                name: "Factura");
+                name: "Facturas");
 
             migrationBuilder.DropTable(
                 name: "Productos");
