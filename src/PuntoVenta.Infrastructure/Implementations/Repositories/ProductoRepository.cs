@@ -15,9 +15,20 @@ namespace PuntoVenta.Infrastructure.Implementations.Repositories
         {
             _context = context;
         }
-        public async Task<IEnumerable<Producto>> ObtenerTodasAsync()
+        public async Task<IEnumerable<Producto>> ObtenerTodasAsync(string? nombre = null)
         {
-            return await _context.Productos.AsNoTracking().ToListAsync();
+            var query = _context.Productos
+                .Include(p => p.Categoria)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var filtro = nombre.Trim().ToLower();
+                query = query.Where(p => p.Nombre.ToLower().Contains(filtro));
+            }
+
+            return await query.ToListAsync();
         }
         public async Task AddAsync(Producto producto)
         {
@@ -37,7 +48,14 @@ namespace PuntoVenta.Infrastructure.Implementations.Repositories
         public async Task<Producto?> ObtenerPorIdAsync(int id)
         {
             return await _context.Productos
-                .FirstOrDefaultAsync(p => p.Id == id);
+               .Include(p => p.Categoria)
+               .FirstOrDefaultAsync(p => p.Id == id);
+        }
+        public async Task<bool> TieneVentasAsync(int productoId)
+        {
+            return await _context.DetallesVenta
+                .AsNoTracking()
+                .AnyAsync(d => d.ProductoId == productoId);
         }
     }
 }

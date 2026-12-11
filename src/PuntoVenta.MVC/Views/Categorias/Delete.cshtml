@@ -1,0 +1,27 @@
+﻿@using PuntoVenta.Domain.Models
+@model Categoria
+
+@{
+    ViewData["Title"] = "Eliminar categoría";
+}
+
+<h2>Eliminar categoría</h2>
+<hr />
+
+<div class="alert alert-warning">
+    ¿Seguro que deseas eliminar esta categoría?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Nombre</dt>
+    <dd class="col-sm-9">@Model.Nombre</dd>
+
+    <dt class="col-sm-3">Descripción</dt>
+    <dd class="col-sm-9">@Model.Descripcion</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

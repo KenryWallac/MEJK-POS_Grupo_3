@@ -1,0 +1,40 @@
+﻿@using PuntoVenta.Domain.Models
+@model Cliente
+
+@{
+    ViewData["Title"] = "Detalle de cliente";
+
+    string FormatearTelefono(string? tel)
+    {
+        if (string.IsNullOrWhiteSpace(tel)) return string.Empty;
+        var digitos = new string(tel.Where(char.IsDigit).ToArray());
+        return digitos.Length == 10
+            ? $"{digitos[..3]}-{digitos[3..6]}-{digitos[6..]}"
+            : tel;
+    }
+}
+
+<h2>Detalle de cliente</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Id)</dt>
+    <dd class="col-sm-9" style="min-width: 0; overflow-wrap: anywhere; word-break: break-word;">@Model.Id</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Nombre)</dt>
+    <dd class="col-sm-9" style="min-width: 0; overflow-wrap: anywhere; word-break: break-word;">@Model.Nombre</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CedulaRnc)</dt>
+    <dd class="col-sm-9" style="min-width: 0; overflow-wrap: anywhere; word-break: break-word;">@Model.CedulaRnc</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Telefono)</dt>
+    <dd class="col-sm-9" style="min-width: 0; overflow-wrap: anywhere; word-break: break-word;">@FormatearTelefono(Model.Telefono)</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Correo)</dt>
+    <dd class="col-sm-9" style="min-width: 0; overflow-wrap: anywhere; word-break: break-word;">@Model.Correo</dd>
+</dl>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
+    <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+</div>
