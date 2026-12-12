@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Application.Interfaces;
 using PuntoVenta.Domain.Models;
+using PuntoVenta.MVC.ViewModels;
 
 namespace PuntoVenta.MVC.Controllers
 {
@@ -16,6 +17,7 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Clientes
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var clientes = await _clienteService.ObtenerTodosAsync();
@@ -23,6 +25,7 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Clientes/Details/5
+        [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
             if (id <= 0)
@@ -40,29 +43,39 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Clientes/Create
+        [HttpGet]
         public IActionResult Create()
         {
-            return View(new Cliente());
+            return View(new ClienteViewModel());
         }
 
         // POST: Clientes/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Cliente cliente)
+        public async Task<IActionResult> Create(ClienteViewModel clienteViewModel)
         {
-            ModelState.Remove(nameof(Cliente.Ventas));
-
+            
             if (!ModelState.IsValid)
             {
-                return View(cliente);
+                return View(clienteViewModel);
             }
 
             try
             {
+                var cliente = new Cliente
+                {
+                    Nombre = clienteViewModel.Nombre,
+                    CedulaRnc = clienteViewModel.CedulaRnc,
+                    Telefono = clienteViewModel.Telefono,
+                    Correo = clienteViewModel.Correo
+
+                };
+
                 await _clienteService.CrearAsync(cliente);
                 TempData["Exito"] = "Cliente registrado correctamente.";
                 return RedirectToAction(nameof(Index));
             }
+
             catch (ArgumentException ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
@@ -76,10 +89,11 @@ namespace PuntoVenta.MVC.Controllers
                 ModelState.AddModelError(string.Empty, "Ocurrió un error al registrar el cliente.");
             }
 
-            return View(cliente);
+            return View(clienteViewModel);
         }
 
         // GET: Clientes/Edit/5
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             if (id <= 0)
@@ -93,28 +107,44 @@ namespace PuntoVenta.MVC.Controllers
                 return NotFound();
             }
 
-            return View(cliente);
+            var clienteViewModel = new ClienteViewModel
+            {
+                Id = cliente.Id,
+                Nombre = cliente.Nombre,
+                CedulaRnc = cliente.CedulaRnc,
+                Telefono = cliente.Telefono,
+                Correo = cliente.Correo 
+            };
+
+            return View(clienteViewModel);
         }
 
         // POST: Clientes/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Cliente cliente)
+        public async Task<IActionResult> Edit(int id, ClienteViewModel clienteViewModel)
         {
-            if (id != cliente.Id)
+            if (id != clienteViewModel.Id)
             {
                 return BadRequest();
             }
-
-            ModelState.Remove(nameof(Cliente.Ventas));
-
+                        
             if (!ModelState.IsValid)
             {
-                return View(cliente);
+                return View(clienteViewModel);
             }
 
             try
             {
+                var cliente = new Cliente
+                {
+                    Id = clienteViewModel.Id,
+                    Nombre = clienteViewModel.Nombre,
+                    CedulaRnc = clienteViewModel.CedulaRnc,
+                    Telefono = clienteViewModel.Telefono,
+                    Correo = clienteViewModel.Correo
+                };
+
                 await _clienteService.ActualizarAsync(cliente);
                 TempData["Exito"] = "Cliente actualizado correctamente.";
                 return RedirectToAction(nameof(Index));
@@ -132,7 +162,7 @@ namespace PuntoVenta.MVC.Controllers
                 ModelState.AddModelError(string.Empty, "Ocurrió un error al actualizar el cliente.");
             }
 
-            return View(cliente);
+            return View(clienteViewModel);
         }
 
         // GET: Clientes/Delete/5

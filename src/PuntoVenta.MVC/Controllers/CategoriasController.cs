@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Application.Interfaces;
 using PuntoVenta.Domain.Models;
+using PuntoVenta.MVC.ViewModels;
 
 namespace PuntoVenta.MVC.Controllers
 {
@@ -16,6 +17,7 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Categorias
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var categorias = await _categoriaService.ObtenerTodasAsync();
@@ -23,26 +25,31 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Categorias/Create
+        [HttpGet]
         public IActionResult Create()
         {
-            return View(new Categoria());
+            return View(new CategoriaViewModel());
         }
 
         // POST: Categorias/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Categoria categoria)
+        public async Task<IActionResult> Create(CategoriaViewModel categoriaViewModel)
         {
-            // Evitamos que el model binding marque error por la navegación Productos o el Id nuevo
-            ModelState.Remove(nameof(Categoria.Productos));
-
+            
             if (!ModelState.IsValid)
             {
-                return View(categoria);
+                return View(categoriaViewModel);
             }
 
             try
             {
+                var categoria = new Categoria
+                {
+                    Nombre = categoriaViewModel.Nombre,
+                    Descripcion = categoriaViewModel.Descripcion
+                };
+                
                 await _categoriaService.CrearAsync(categoria);
                 TempData["Exito"] = "Categoría creada correctamente.";
                 return RedirectToAction(nameof(Index));
@@ -50,16 +57,17 @@ namespace PuntoVenta.MVC.Controllers
             catch (ArgumentException ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                return View(categoria);
+                return View(categoriaViewModel);
             }
             catch (Exception)
             {
                 ModelState.AddModelError(string.Empty, "Ocurrió un error al guardar la categoría.");
-                return View(categoria);
+                return View(categoriaViewModel);
             }
         }
 
         // GET: Categorias/Edit/5
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             if (id <= 0)
@@ -73,15 +81,22 @@ namespace PuntoVenta.MVC.Controllers
                 return NotFound();
             }
 
-            return View(categoria);
+            var categoriaViewModel = new CategoriaViewModel
+            {
+                Id = categoria.Id,
+                Nombre = categoria.Nombre,
+                Descripcion = categoria.Descripcion
+            };
+
+            return View(categoriaViewModel);
         }
 
         // POST: Categorias/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Categoria categoria)
+        public async Task<IActionResult> Edit(int id, CategoriaViewModel categoriaViewModel)
         {
-            if (id != categoria.Id)
+            if (id != categoriaViewModel.Id)
             {
                 return BadRequest();
             }
@@ -90,11 +105,18 @@ namespace PuntoVenta.MVC.Controllers
 
             if (!ModelState.IsValid)
             {
-                return View(categoria);
+                return View(categoriaViewModel);
             }
 
             try
             {
+                var categoria = new Categoria
+                {
+                    Id = categoriaViewModel.Id,
+                    Nombre = categoriaViewModel.Nombre,
+                    Descripcion = categoriaViewModel.Descripcion
+                };
+
                 await _categoriaService.ActualizarAsync(categoria);
                 TempData["Exito"] = "Categoría actualizada correctamente.";
                 return RedirectToAction(nameof(Index));
@@ -102,21 +124,22 @@ namespace PuntoVenta.MVC.Controllers
             catch (ArgumentException ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                return View(categoria);
+                return View(categoriaViewModel);
             }
             catch (InvalidOperationException ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                return View(categoria);
+                return View(categoriaViewModel);
             }
             catch (Exception)
             {
                 ModelState.AddModelError(string.Empty, "Ocurrió un error al actualizar la categoría.");
-                return View(categoria);
+                return View(categoriaViewModel);
             }
         }
 
         // GET: Categorias/Delete/5
+        [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
             if (id <= 0)
@@ -162,6 +185,7 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Categorias/Details/5
+        [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
             if (id <= 0)

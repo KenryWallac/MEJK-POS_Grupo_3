@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Application.Interfaces;
 using PuntoVenta.Domain.Models;
+using PuntoVenta.MVC.ViewModels;
 
 namespace PuntoVenta.MVC.Controllers
 {
@@ -21,6 +22,7 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Productos
+        [HttpGet]
         public async Task<IActionResult> Index(string? buscarNombre)
         {
             ViewBag.BuscarNombre = buscarNombre;
@@ -29,6 +31,7 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Productos/Details/5
+        [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
             if (id <= 0)
@@ -46,28 +49,35 @@ namespace PuntoVenta.MVC.Controllers
         }
 
         // GET: Productos/Create
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
             await CargarCategoriasAsync();
-            return View(new Producto());
+            return View(new ProductoViewModel());
         }
 
         // POST: Productos/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Producto producto)
+        public async Task<IActionResult> Create(ProductoViewModel productoViewModel)
         {
-            ModelState.Remove(nameof(Producto.Categoria));
-            ModelState.Remove(nameof(Producto.DetallesVenta));
 
             if (!ModelState.IsValid)
             {
-                await CargarCategoriasAsync(producto.CategoriaId);
-                return View(producto);
+                await CargarCategoriasAsync(productoViewModel.CategoriaId);
+                return View(productoViewModel);
             }
 
             try
             {
+                var producto = new Producto
+                {
+                    Nombre = productoViewModel.Nombre,
+                    Precio = productoViewModel.Precio,
+                    Stock = productoViewModel.Stock,
+                    CategoriaId = productoViewModel.CategoriaId
+                };
+
                 await _productoService.CrearAsync(producto);
                 TempData["Exito"] = "Producto creado correctamente.";
                 return RedirectToAction(nameof(Index));
@@ -85,11 +95,12 @@ namespace PuntoVenta.MVC.Controllers
                 ModelState.AddModelError(string.Empty, "Ocurrió un error al guardar el producto.");
             }
 
-            await CargarCategoriasAsync(producto.CategoriaId);
-            return View(producto);
+            await CargarCategoriasAsync(productoViewModel.CategoriaId);
+            return View(productoViewModel);
         }
 
         // GET: Productos/Edit/5
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             if (id <= 0)
@@ -103,31 +114,46 @@ namespace PuntoVenta.MVC.Controllers
                 return NotFound();
             }
 
-            await CargarCategoriasAsync(producto.CategoriaId);
-            return View(producto);
+            var productoViewModel = new ProductoViewModel
+            {
+                Id = producto.Id,
+                Nombre = producto.Nombre,
+                Precio = producto.Precio,
+                Stock = producto.Stock,
+                CategoriaId = producto.CategoriaId
+            };
+
+            await CargarCategoriasAsync(productoViewModel.CategoriaId);
+            return View(productoViewModel);
         }
 
         // POST: Productos/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Producto producto)
+        public async Task<IActionResult> Edit(int id, ProductoViewModel productoViewModel)
         {
-            if (id != producto.Id)
+            if (id != productoViewModel.Id)
             {
                 return BadRequest();
             }
-
-            ModelState.Remove(nameof(Producto.Categoria));
-            ModelState.Remove(nameof(Producto.DetallesVenta));
-
+                        
             if (!ModelState.IsValid)
             {
-                await CargarCategoriasAsync(producto.CategoriaId);
-                return View(producto);
+                await CargarCategoriasAsync(productoViewModel.CategoriaId);
+                return View(productoViewModel);
             }
 
             try
             {
+                var producto = new Producto
+                {
+                    Id = productoViewModel.Id,
+                    Nombre = productoViewModel.Nombre,
+                    Precio = productoViewModel.Precio,
+                    Stock = productoViewModel.Stock,
+                    CategoriaId = productoViewModel.CategoriaId
+                };
+
                 await _productoService.ActualizarAsync(producto);
                 TempData["Exito"] = "Producto actualizado correctamente.";
                 return RedirectToAction(nameof(Index));
@@ -145,11 +171,12 @@ namespace PuntoVenta.MVC.Controllers
                 ModelState.AddModelError(string.Empty, "Ocurrió un error al actualizar el producto.");
             }
 
-            await CargarCategoriasAsync(producto.CategoriaId);
-            return View(producto);
+            await CargarCategoriasAsync(productoViewModel.CategoriaId);
+            return View(productoViewModel);
         }
 
         // GET: Productos/Delete/5
+        [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
             if (id <= 0)
