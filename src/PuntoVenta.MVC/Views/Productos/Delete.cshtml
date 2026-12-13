@@ -1,0 +1,5 @@
+@model PuntoVenta.Domain.Models.Producto
+@{ ViewData["Title"]="Eliminar producto"; }
+<h1>Eliminar producto</h1>
+<div class="alert alert-warning">¿Desea eliminar el producto <strong>@Model.Nombre</strong>? Esta acción no se puede deshacer.</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post"><button class="btn btn-danger">Eliminar</button> <a asp-action="Index" class="btn btn-secondary">Cancelar</a></form>
