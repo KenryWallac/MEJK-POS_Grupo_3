@@ -15,9 +15,9 @@
 <div class="col-md-3"><select name="estado" asp-items="ViewBag.Estados" class="form-select"><option value="">Todos los estados</option></select></div>
 <div class="col"><button class="btn btn-primary">Filtrar</button> <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a></div>
 </form>
-<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Estado</th><th>Valor</th><th>Acción</th></tr></thead><tbody>
+<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Producto</th><th>Categoría</th><th>Precio unitario</th><th>Stock</th><th>Estado</th><th>Valor total</th><th>Acción</th></tr></thead><tbody>
 @foreach(var p in Model) {
-<tr><td>@p.Nombre</td><td>@nombres.GetValueOrDefault(p.CategoriaId,"Sin categoría")</td><td>@p.Stock</td><td><span class="badge @(p.Stock == 0 ? "bg-danger" : p.Stock <= 5 ? "bg-warning text-dark" : "bg-success")">@(p.Stock == 0 ? "Agotado" : p.Stock <= 5 ? "Bajo" : "Disponible")</span></td><td>@((p.Precio*p.Stock).ToString("N2"))</td><td><a asp-action="Ajustar" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Movimiento</a></td></tr>
+<tr><td>@p.Nombre</td><td>@nombres.GetValueOrDefault(p.CategoriaId,"Sin categoría")</td><td>@p.Precio.ToString("N2")</td><td>@p.Stock</td><td><span class="badge @(p.Stock == 0 ? "bg-danger" : p.Stock <= 5 ? "bg-warning text-dark" : "bg-success")">@(p.Stock == 0 ? "Agotado" : p.Stock <= 5 ? "Bajo" : "Disponible")</span></td><td>@((p.Precio*p.Stock).ToString("N2"))</td><td><a asp-action="Ajustar" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Movimiento</a></td></tr>
 }
-@if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted">No hay productos.</td></tr> }
+@if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted">No hay productos.</td></tr> }
 </tbody></table></div>
