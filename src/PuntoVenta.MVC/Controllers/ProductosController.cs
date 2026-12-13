@@ -9,6 +9,7 @@ public class ProductosController(IProductoService productos, ICategoriaService c
 {
     public async Task<IActionResult> Index(string? buscar, int? categoriaId)
     {
+        // Obtener los productos y aplicar los filtros del listado.
         var lista = await productos.ObtenerTodosAsync();
         await CargarCategorias(categoriaId);
         ViewBag.Buscar = buscar;
@@ -43,6 +44,7 @@ public class ProductosController(IProductoService productos, ICategoriaService c
     }
     private async Task<IActionResult> Guardar(ProductoForm model, bool editar)
     {
+        // Guardar solamente si los datos del formulario son válidos.
         if (ModelState.IsValid)
         {
             try
