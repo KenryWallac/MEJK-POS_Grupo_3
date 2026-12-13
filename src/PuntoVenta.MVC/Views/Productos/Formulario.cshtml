@@ -7,7 +7,7 @@
 <div class="mb-3"><label asp-for="Nombre"></label><input asp-for="Nombre" class="form-control"/><span asp-validation-for="Nombre" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="Precio"></label><input asp-for="Precio" type="number" step="0.01" min="0.01" class="form-control"/><span asp-validation-for="Precio" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="Stock"></label><input asp-for="Stock" class="form-control" min="0"/><span asp-validation-for="Stock" class="text-danger"></span></div>
-<div class="mb-3"><label asp-for="CategoriaId"></label><select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select"><option value="">Seleccione una categoría</option></select><span asp-validation-for="CategoriaId" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="CategoriaId"></label><select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select"><option value="">Seleccione una categoría</option></select><span asp-validation-for="CategoriaId" class="text-danger"></span><div><a asp-controller="Categorias" asp-action="Create">Crear nueva categoría</a></div></div>
 <button class="btn btn-primary">Guardar</button> <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
