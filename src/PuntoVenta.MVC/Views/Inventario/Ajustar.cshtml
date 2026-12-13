@@ -1,0 +1,13 @@
+@model AjusteInventarioForm
+@{ ViewData["Title"]="Movimiento de inventario"; var p=(PuntoVenta.Domain.Models.Producto)ViewBag.Producto; }
+<h1>Movimiento de inventario</h1>
+<p>Producto: <strong>@p.Nombre</strong> | Stock actual: <strong>@p.Stock</strong></p>
+<form asp-action="Ajustar" asp-route-id="@Model.Id" method="post" class="col-md-6">
+<input asp-for="Id" type="hidden"/>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="Tipo">Tipo de movimiento</label><select asp-for="Tipo" class="form-select"><option value="Entrada">Entrada (sumar)</option><option value="Salida">Salida (restar)</option><option value="Ajuste">Ajuste (establecer stock final)</option></select><span asp-validation-for="Tipo" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Cantidad"></label><input asp-for="Cantidad" min="0" class="form-control"/><span asp-validation-for="Cantidad" class="text-danger"></span></div>
+<p class="text-muted">En un ajuste, la cantidad indicada reemplaza el stock actual. No se guarda historial de movimientos.</p>
+<button class="btn btn-primary">Confirmar movimiento</button> <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
