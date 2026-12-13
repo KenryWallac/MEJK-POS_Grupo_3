@@ -1,0 +1,28 @@
+@model IEnumerable<PuntoVenta.Domain.Models.Producto>
+@{ Layout = null; var nombres = (Dictionary<int,string>)ViewBag.Nombres; }
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><title>Reporte de inventario</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 24px; color: #222; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #aaa; padding: 7px; text-align: left; }
+th { background: #eee; }
+.numero { text-align: right; }
+@@page { size: A4; margin: 15mm; }
+@@media print { .no-print { display: none; } body { margin: 0; } thead { display: table-header-group; } tr { break-inside: avoid; } }
+</style></head><body>
+<div class="no-print"><button onclick="window.print()">Imprimir / Guardar PDF</button> <a asp-action="Index">Volver al inventario</a></div>
+<h1>Sistema Punto de Venta</h1>
+<h2>Reporte de inventario</h2>
+<p>Fecha: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+<p>Estado: @(ViewBag.Estado ?? "Todos") | Búsqueda: @(ViewBag.Buscar ?? "Todas")</p>
+<p>Categoría: @(ViewBag.CategoriaId is int id ? nombres.GetValueOrDefault(id, "Sin categoría") : "Todas")</p>
+<p>Productos: @Model.Count() | Unidades: @Model.Sum(p => (long)p.Stock) | Valor a precio de venta: @Model.Sum(p => p.Precio * p.Stock).ToString("N2")</p>
+<table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio unitario</th><th>Stock</th><th>Estado</th><th>Valor total</th></tr></thead><tbody>
+@foreach(var p in Model) {
+<tr><td>@p.Nombre</td><td>@nombres.GetValueOrDefault(p.CategoriaId,"Sin categoría")</td><td class="numero">@p.Precio.ToString("N2")</td><td class="numero">@p.Stock</td><td>@(p.Stock == 0 ? "Agotado" : p.Stock <= 5 ? "Bajo" : "Disponible")</td><td class="numero">@((p.Precio*p.Stock).ToString("N2"))</td></tr>
+}
+@if (!Model.Any()) { <tr><td colspan="6">No hay productos para los filtros seleccionados.</td></tr> }
+</tbody><tfoot><tr><th colspan="5">Total</th><th class="numero">@Model.Sum(p => p.Precio*p.Stock).ToString("N2")</th></tr></tfoot></table>
+<p>Stock bajo: de 1 a 5 unidades. El valor mostrado corresponde al precio de venta.</p>
+</body></html>

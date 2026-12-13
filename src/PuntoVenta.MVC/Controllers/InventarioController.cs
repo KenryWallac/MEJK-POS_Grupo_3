@@ -20,6 +20,8 @@ public class InventarioController(IProductoService productos, ICategoriaService 
         ViewBag.Bajos = lista.Count(p => p.Stock > 0 && p.Stock <= 5);
         ViewBag.Buscar = buscar;
         ViewBag.Estados = new SelectList(new[] {"Disponible", "Bajo", "Agotado"}, estado);
+        ViewBag.CategoriaId = categoriaId;
+        ViewBag.Estado = estado;
         return View(lista.Where(p => (string.IsNullOrWhiteSpace(buscar) || p.Nombre.Contains(buscar, StringComparison.OrdinalIgnoreCase)) &&
             (!categoriaId.HasValue || p.CategoriaId == categoriaId) &&
             (estado switch { "Disponible" => p.Stock > 5, "Bajo" => p.Stock > 0 && p.Stock <= 5, "Agotado" => p.Stock == 0, _ => true })).OrderBy(p => p.Stock).ThenBy(p => p.Nombre).ToList());
@@ -69,5 +71,32 @@ public class InventarioController(IProductoService productos, ICategoriaService 
             catch (DbUpdateException) { ModelState.AddModelError("", "No se pudo actualizar el inventario."); }
         }
         return View(model);
+    }
+
+    public async Task<IActionResult> Reporte(string? buscar, int? categoriaId, string? estado)
+    {
+        var resultado = (ViewResult)await Index(buscar, categoriaId, estado);
+        return View("Reporte", resultado.Model);
+    }
+    public async Task<IActionResult> ExportarCsv(string? buscar, int? categoriaId, string? estado)
+    {
+        var resultado = (ViewResult)await Index(buscar, categoriaId, estado);
+        var lista = (IEnumerable<PuntoVenta.Domain.Models.Producto>)resultado.Model!;
+        var nombres = (Dictionary<int,string>)ViewBag.Nombres;
+        var csv = new System.Text.StringBuilder("Producto,Categoría,Precio unitario,Stock,Valor total\r\n");
+        // Escapar textos para evitar fórmulas y problemas con las comillas del CSV.
+        string Texto(string valor)
+        {
+            if (valor.Length > 0 && "=+-@\t\r\n".Contains(valor[0])) valor = "'" + valor;
+            return "\"" + valor.Replace("\"", "\"\"") + "\"";
+        }
+        foreach (var p in lista)
+        {
+            csv.AppendLine(string.Join(",", Texto(p.Nombre), Texto(nombres.GetValueOrDefault(p.CategoriaId, "")),
+                p.Precio.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
+                p.Stock.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                (p.Precio * p.Stock).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)));
+        }
+        return File(System.Text.Encoding.UTF8.GetBytes("\uFEFF" + csv.ToString()), "text/csv; charset=utf-8", "inventario.csv");
     }
 }

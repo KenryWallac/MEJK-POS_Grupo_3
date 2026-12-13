@@ -1,6 +1,11 @@
 @model IEnumerable<PuntoVenta.Domain.Models.Producto>
 @{ ViewData["Title"]="Inventario"; var nombres=(Dictionary<int,string>)ViewBag.Nombres; }
 <h1>Inventario</h1>
+<div class="mb-3">
+<a asp-action="Reporte" asp-route-buscar="@ViewBag.Buscar" asp-route-categoriaId="@ViewBag.CategoriaId" asp-route-estado="@ViewBag.Estado" class="btn btn-outline-primary">Reporte imprimible</a>
+<a asp-action="Reporte" asp-route-estado="Bajo" class="btn btn-outline-warning">Reporte de stock bajo</a>
+<a asp-action="ExportarCsv" asp-route-buscar="@ViewBag.Buscar" asp-route-categoriaId="@ViewBag.CategoriaId" asp-route-estado="@ViewBag.Estado" class="btn btn-outline-success">Exportar CSV</a>
+</div>
 @if (TempData["Mensaje"] is string mensaje) { <div class="alert alert-success">@mensaje</div> }
 <div class="row g-3 mb-4">
 @foreach(var item in new[] { ("Productos", (string)Convert.ToString(ViewBag.Total)), ("Unidades", (string)Convert.ToString(ViewBag.Unidades)), ("Valor a precio de venta", ((decimal)ViewBag.Valor).ToString("N2")), ("Stock bajo", (string)Convert.ToString(ViewBag.Bajos)), ("Agotados", (string)Convert.ToString(ViewBag.Agotados)) })
