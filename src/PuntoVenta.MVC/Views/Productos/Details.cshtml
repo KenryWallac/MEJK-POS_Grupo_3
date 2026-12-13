@@ -1,0 +1,5 @@
+@model PuntoVenta.Domain.Models.Producto
+@{ ViewData["Title"]="Detalle de producto"; var nombres=(Dictionary<int,string>)ViewBag.Nombres; }
+<h1>@Model.Nombre</h1>
+<dl class="row"><dt class="col-sm-3">Categoría</dt><dd class="col-sm-9">@nombres.GetValueOrDefault(Model.CategoriaId, "Sin categoría")</dd><dt class="col-sm-3">Precio</dt><dd class="col-sm-9">@Model.Precio.ToString("N2")</dd><dt class="col-sm-3">Stock</dt><dd class="col-sm-9">@Model.Stock</dd></dl>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a> <a asp-action="Index" class="btn btn-secondary">Volver</a>
