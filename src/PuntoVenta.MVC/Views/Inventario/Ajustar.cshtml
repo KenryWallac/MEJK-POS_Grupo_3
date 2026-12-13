@@ -1,7 +1,12 @@
 @model AjusteInventarioForm
 @{ ViewData["Title"]="Movimiento de inventario"; var p=(PuntoVenta.Domain.Models.Producto)ViewBag.Producto; }
 <h1>Movimiento de inventario</h1>
-<p>Producto: <strong>@p.Nombre</strong> | Stock actual: <strong>@p.Stock</strong></p>
+<div class="card mb-3"><div class="card-body">
+<h5>@p.Nombre</h5>
+<p class="mb-1">Precio unitario: <strong>@p.Precio.ToString("N2")</strong></p>
+<p class="mb-1">Stock actual: <strong>@p.Stock</strong></p>
+<p class="mb-0">Valor total actual: <strong>@((p.Precio * p.Stock).ToString("N2"))</strong></p>
+</div></div>
 <form asp-action="Ajustar" asp-route-id="@Model.Id" method="post" class="col-md-6">
 <input asp-for="Id" type="hidden"/>
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
