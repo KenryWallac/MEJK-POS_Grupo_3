@@ -1,0 +1,4 @@
+@model PuntoVenta.Domain.Models.Categoria
+<h1>Detalle de categoría</h1>
+<p>Nombre: @Model.Nombre</p><p>Descripción: @Model.Descripcion</p><p>Productos asociados: @ViewBag.Cantidad</p>
+<a asp-action="Index" class="btn btn-secondary">Volver</a> <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>

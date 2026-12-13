@@ -1,0 +1,6 @@
+@model PuntoVenta.Domain.Models.Categoria
+<h1>Eliminar categoría</h1>
+<p>@Model.Nombre</p>
+@if ((int)ViewBag.Cantidad > 0) { <div class="alert alert-warning">No se puede eliminar una categoría que tiene productos asociados.</div> }
+else { <form asp-action="Delete" asp-route-id="@Model.Id" method="post"><p>¿Confirma la eliminación?</p><button class="btn btn-danger">Eliminar</button></form> }
+<a asp-action="Index" class="btn btn-secondary mt-2">Volver</a>
