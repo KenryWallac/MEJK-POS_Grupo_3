@@ -55,6 +55,9 @@ namespace PuntoVenta.Application.Services
             var cliente = await _clienteRepository.ObtenerPorIdAsync(id)
                 ?? throw new InvalidOperationException("El cliente indicado no existe.");
 
+            if (await _clienteRepository.TieneVentasAsync(id))
+                throw new InvalidOperationException("No se puede eliminar el cliente porque ya aparece en una venta.");
+
             await _clienteRepository.DeleteAsync(cliente);
         }
 

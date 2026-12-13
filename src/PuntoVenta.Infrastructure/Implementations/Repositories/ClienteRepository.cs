@@ -39,5 +39,11 @@ namespace PuntoVenta.Infrastructure.Implementations.Repositories
             _context.Clientes.Remove(cliente);
             await _context.SaveChangesAsync();
         }
+        public async Task<bool> TieneVentasAsync(int clienteId)
+        {
+            return await _context.Ventas
+                .AsNoTracking()
+                .AnyAsync(v => v.ClienteId == clienteId);
+        }
     }
 }
