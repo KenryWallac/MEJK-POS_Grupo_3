@@ -13,6 +13,39 @@
 <div class="mb-3"><label asp-for="Tipo">Tipo de movimiento</label><select asp-for="Tipo" class="form-select"><option value="Entrada">Entrada (sumar)</option><option value="Salida">Salida (restar)</option><option value="Ajuste">Ajuste (establecer stock final)</option></select><span asp-validation-for="Tipo" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="Cantidad"></label><input asp-for="Cantidad" min="0" class="form-control"/><span asp-validation-for="Cantidad" class="text-danger"></span></div>
 <p class="text-muted">En un ajuste, la cantidad indicada reemplaza el stock actual. No se guarda historial de movimientos.</p>
-<button class="btn btn-primary">Confirmar movimiento</button> <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+<div id="vistaPrevia" class="alert alert-info" data-stock="@p.Stock" data-precio="@p.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+<p class="mb-1">Stock resultante: <strong id="stockFinal"></strong></p>
+<p class="mb-0">Valor resultante: <strong id="valorFinal"></strong></p>
+</div>
+<button id="confirmar" class="btn btn-primary">Confirmar movimiento</button> <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
 </form>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+    // Mostrar el resultado antes de guardar el movimiento.
+    const tipo = document.getElementById("Tipo");
+    const cantidad = document.getElementById("Cantidad");
+    const vista = document.getElementById("vistaPrevia");
+    const boton = document.getElementById("confirmar");
+    function actualizarVista() {
+        const stock = Number(vista.dataset.stock);
+        const precio = Number(vista.dataset.precio);
+        const n = Number(cantidad.value);
+        let nuevo = n;
+        if (tipo.value === "Entrada") nuevo = stock + n;
+        else if (tipo.value === "Salida") nuevo = stock - n;
+        const valido = cantidad.value !== "" && Number.isInteger(n) && n >= 0 &&
+            (tipo.value === "Ajuste" || n > 0) && nuevo >= 0 && nuevo <= 2147483647;
+        document.getElementById("stockFinal").textContent = valido ? nuevo : "Cantidad inválida";
+        document.getElementById("valorFinal").textContent = valido ? (nuevo * precio).toLocaleString("es-DO", {minimumFractionDigits:2, maximumFractionDigits:2}) : "-";
+        boton.disabled = !valido;
+    }
+    tipo.addEventListener("change", actualizarVista);
+    cantidad.addEventListener("input", actualizarVista);
+    boton.form.addEventListener("submit", function(e) {
+        actualizarVista();
+        if (boton.disabled || !confirm("¿Confirma el movimiento de inventario?")) e.preventDefault();
+    });
+    actualizarVista();
+</script>
+}
