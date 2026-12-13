@@ -12,6 +12,7 @@ public class InventarioController(IProductoService productos, ICategoriaService 
         var cats = (await categorias.ObtenerTodasAsync()).ToList();
         ViewBag.Categorias = new SelectList(cats, "Id", "Nombre", categoriaId);
         ViewBag.Nombres = cats.ToDictionary(c => c.Id, c => c.Nombre);
+        // Los indicadores se calculan antes de aplicar los filtros.
         ViewBag.Total = lista.Count;
         ViewBag.Unidades = lista.Sum(p => (long)p.Stock);
         ViewBag.Valor = lista.Sum(p => p.Precio * p.Stock);
@@ -42,7 +43,17 @@ public class InventarioController(IProductoService productos, ICategoriaService 
             ModelState.AddModelError(nameof(model.Tipo), "Movimiento inválido.");
         if (model.Tipo != "Ajuste" && model.Cantidad <= 0)
             ModelState.AddModelError(nameof(model.Cantidad), "La cantidad debe ser mayor que cero.");
-        long nuevo = model.Tipo switch { "Entrada" => (long)p.Stock + model.Cantidad, "Salida" => (long)p.Stock - model.Cantidad, _ => model.Cantidad };
+        // Calcular el stock según el tipo de movimiento.
+        long nuevo = model.Cantidad;
+        if (model.Tipo == "Entrada")
+        {
+            nuevo = (long)p.Stock + model.Cantidad;
+        }
+        else if (model.Tipo == "Salida")
+        {
+            nuevo = (long)p.Stock - model.Cantidad;
+        }
+        // En un ajuste, la cantidad representa el stock final.
         if (nuevo < 0 || nuevo > int.MaxValue)
             ModelState.AddModelError(nameof(model.Cantidad), "Existencias insuficientes o cantidad fuera de rango.");
         if (ModelState.IsValid)
