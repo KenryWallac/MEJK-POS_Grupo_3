@@ -18,8 +18,8 @@ namespace PuntoVenta.Application.Services
             _productoRepository = productoRepository;
             _categoriaRepository = categoriaRepository;
         }
-        public Task<IEnumerable<Producto>> ObtenerTodosAsync()
-            => _productoRepository.ObtenerTodasAsync();
+        public Task<IEnumerable<Producto>> ObtenerTodosAsync(string? nombre = null) => 
+            _productoRepository.ObtenerTodasAsync(nombre);
         public async Task<Producto?> ObtenerPorIdAsync(int id)
         {
             ValidarId(id);
@@ -54,6 +54,9 @@ namespace PuntoVenta.Application.Services
             ValidarId(id);
             var producto = await _productoRepository.ObtenerPorIdAsync(id)
                 ?? throw new InvalidOperationException("El producto indicado no existe.");
+
+            if (await _productoRepository.TieneVentasAsync(id))
+                throw new InvalidOperationException("No se puede eliminar el producto porque ya aparece en una venta.");
 
             await _productoRepository.DeleteAsync(producto);
         }

@@ -12,5 +12,6 @@ namespace PuntoVenta.Domain.Interfaces
         Task AddAsync(Cliente cliente);
         Task UpdateAsync(Cliente cliente);
         Task DeleteAsync(Cliente cliente);
+        Task<bool> TieneVentasAsync(int clienteId);
     }
 }
