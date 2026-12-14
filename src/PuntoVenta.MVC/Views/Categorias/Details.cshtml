@@ -1,25 +1,4 @@
-﻿@using PuntoVenta.Domain.Models
-@model Categoria
-
-@{
-    ViewData["Title"] = "Detalle de categoría";
-}
-
-<h2>Detalle de categoría</h2>
-<hr />
-
-<dl class="row">
-    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Id)</dt>
-    <dd class="col-sm-9" style="min-width: 0; overflow-wrap: anywhere; word-break: break-word;">@Model.Id</dd>
-
-    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Nombre)</dt>
-    <dd class="col-sm-9" style="min-width: 0; overflow-wrap: anywhere; word-break: break-word;">@Model.Nombre</dd>
-
-    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Descripcion)</dt>
-    <dd class="col-sm-9" style="min-width: 0; overflow-wrap: anywhere; word-break: break-word;">@Model.Descripcion</dd>
-</dl>
-
-<div>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
-    <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
-</div>
+@model PuntoVenta.Domain.Models.Categoria
+<h1>Detalle de categoría</h1>
+<p>Nombre: @Model.Nombre</p><p>Descripción: @Model.Descripcion</p><p>Productos asociados: @ViewBag.Cantidad</p>
+<a asp-action="Index" class="btn btn-secondary">Volver</a> <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>

@@ -1,0 +1,28 @@
+@model IEnumerable<PuntoVenta.Domain.Models.Producto>
+@{ ViewData["Title"]="Inventario"; var nombres=(Dictionary<int,string>)ViewBag.Nombres; }
+<h1>Inventario</h1>
+<div class="mb-3">
+<a asp-action="Reporte" asp-route-buscar="@ViewBag.Buscar" asp-route-categoriaId="@ViewBag.CategoriaId" asp-route-estado="@ViewBag.Estado" class="btn btn-outline-primary">Reporte imprimible</a>
+<a asp-action="Reporte" asp-route-estado="Bajo" class="btn btn-outline-warning">Reporte de stock bajo</a>
+<a asp-action="ExportarCsv" asp-route-buscar="@ViewBag.Buscar" asp-route-categoriaId="@ViewBag.CategoriaId" asp-route-estado="@ViewBag.Estado" class="btn btn-outline-success">Exportar CSV</a>
+</div>
+@if (TempData["Mensaje"] is string mensaje) { <div class="alert alert-success">@mensaje</div> }
+<div class="row g-3 mb-4">
+@foreach(var item in new[] { ("Productos", (string)Convert.ToString(ViewBag.Total)), ("Unidades", (string)Convert.ToString(ViewBag.Unidades)), ("Valor a precio de venta", ((decimal)ViewBag.Valor).ToString("N2")), ("Stock bajo", (string)Convert.ToString(ViewBag.Bajos)), ("Agotados", (string)Convert.ToString(ViewBag.Agotados)) })
+{
+<div class="col"><div class="card h-100"><div class="card-body"><small class="text-muted">@item.Item1</small><h4>@item.Item2</h4></div></div></div>
+}
+</div>
+<p class="text-muted">Stock bajo: de 1 a 5 unidades. Los indicadores corresponden al inventario completo.</p>
+<form method="get" class="row g-2 mb-3">
+<div class="col-md-4"><input name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar producto"/></div>
+<div class="col-md-3"><select name="categoriaId" asp-items="ViewBag.Categorias" class="form-select"><option value="">Todas las categorías</option></select></div>
+<div class="col-md-3"><select name="estado" asp-items="ViewBag.Estados" class="form-select"><option value="">Todos los estados</option></select></div>
+<div class="col"><button class="btn btn-primary">Filtrar</button> <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a></div>
+</form>
+<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Producto</th><th>Categoría</th><th>Precio unitario</th><th>Stock</th><th>Estado</th><th>Valor total</th><th>Acción</th></tr></thead><tbody>
+@foreach(var p in Model) {
+<tr><td>@p.Nombre</td><td>@nombres.GetValueOrDefault(p.CategoriaId,"Sin categoría")</td><td>@p.Precio.ToString("N2")</td><td>@p.Stock</td><td><span class="badge @(p.Stock == 0 ? "bg-danger" : p.Stock <= 5 ? "bg-warning text-dark" : "bg-success")">@(p.Stock == 0 ? "Agotado" : p.Stock <= 5 ? "Bajo" : "Disponible")</span></td><td>@((p.Precio*p.Stock).ToString("N2"))</td><td><a asp-action="Ajustar" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Movimiento</a></td></tr>
+}
+@if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted">No hay productos.</td></tr> }
+</tbody></table></div>

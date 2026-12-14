@@ -1,27 +1,6 @@
-﻿@using PuntoVenta.Domain.Models
-@model Categoria
-
-@{
-    ViewData["Title"] = "Eliminar categoría";
-}
-
-<h2>Eliminar categoría</h2>
-<hr />
-
-<div class="alert alert-warning">
-    ¿Seguro que deseas eliminar esta categoría?
-</div>
-
-<dl class="row">
-    <dt class="col-sm-3">Nombre</dt>
-    <dd class="col-sm-9">@Model.Nombre</dd>
-
-    <dt class="col-sm-3">Descripción</dt>
-    <dd class="col-sm-9">@Model.Descripcion</dd>
-</dl>
-
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">Eliminar</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-</form>
+@model PuntoVenta.Domain.Models.Categoria
+<h1>Eliminar categoría</h1>
+<p>@Model.Nombre</p>
+@if ((int)ViewBag.Cantidad > 0) { <div class="alert alert-warning">No se puede eliminar una categoría que tiene productos asociados.</div> }
+else { <form asp-action="Delete" asp-route-id="@Model.Id" method="post"><p>¿Confirma la eliminación?</p><button class="btn btn-danger">Eliminar</button></form> }
+<a asp-action="Index" class="btn btn-secondary mt-2">Volver</a>
