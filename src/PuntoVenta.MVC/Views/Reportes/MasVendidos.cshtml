@@ -1,0 +1,45 @@
+@* Facturación y consultas | Desarrollado por: Kenry Wallace*@
+@model List<PuntoVenta.Application.ViewModels.ProductoMasVendidoViewModel>
+@{
+    ViewData["Title"] = "Productos más vendidos";
+}
+
+<header class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="mb-0">Productos más vendidos</h1>
+    <div>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">Imprimir</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a reportes</a>
+    </div>
+</header>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <caption class="visually-hidden">Los 10 productos con más unidades vendidas</caption>
+        <thead>
+            <tr>
+                @* abbr: explica qué significa "#" *@
+                <th scope="col" style="width: 8%;"><abbr title="Posición">#</abbr></th>
+                <th scope="col">Producto</th>
+                <th scope="col" class="text-end">Unidades vendidas</th>
+                <th scope="col" class="text-end">Total vendido</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td>@(i + 1)</td>
+                    <th scope="row" class="fw-normal">@Model[i].Producto</th>
+                    <td class="text-end">@Model[i].CantidadVendida</td>
+                    <td class="text-end text-nowrap">RD$ @Model[i].TotalVendido.ToString("N2")</td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Todavía no hay ventas registradas.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

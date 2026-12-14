@@ -22,5 +22,14 @@ namespace PuntoVenta.Infrastructure.Implementations.Repositories
                 .Where(d => d.VentaId == ventaId)
                 .ToListAsync();
         }
+
+        // Comentario de Kenry: se agregó para el reporte de productos más vendidos.
+        public async Task<IEnumerable<DetalleVenta>> ObtenerTodosAsync()
+        {
+            return await _context.DetallesVenta
+                .Include(d => d.Producto)
+                .AsNoTracking()
+                .ToListAsync();
+        }
     }
 }

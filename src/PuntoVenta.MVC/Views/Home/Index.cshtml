@@ -1,8 +1,79 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@* Comentario de Kenry: se reemplazó la página de bienvenida de la plantilla ("Welcome", en inglés)
+   por una portada con el nombre del sistema, el Grupo #3, accesos rápidos a cada módulo y los integrantes. *@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuracion
+@{
+    ViewData["Title"] = "Inicio";
+    string nombreSistema = Configuracion["Sistema:Nombre"] ?? "Punto de Venta";
+    string grupo = Configuracion["Sistema:Grupo"] ?? "";
+    string negocio = Configuracion["Negocio:Nombre"] ?? "";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-4">
+    <h1 class="display-5 fw-bold">@nombreSistema</h1>
+    <p class="lead mb-1">Sistema de punto de venta - @negocio</p>
+    <p class="text-muted">Proyecto final - @grupo - ITLA, Desarrollo con .NET</p>
+    <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
+        <a asp-controller="Ventas" asp-action="Create" class="btn btn-success btn-lg">Nueva venta</a>
+        <a asp-controller="Ventas" asp-action="Index" class="btn btn-outline-primary btn-lg">Ver ventas y facturas</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Categorías</h2>
+            <p class="text-muted">Organiza los productos por tipo.</p>
+            <a asp-controller="Categorias" asp-action="Index" class="btn btn-sm btn-outline-secondary">Abrir</a>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Productos</h2>
+            <p class="text-muted">Precios, stock y búsqueda por nombre.</p>
+            <a asp-controller="Productos" asp-action="Index" class="btn btn-sm btn-outline-secondary">Abrir</a>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Clientes</h2>
+            <p class="text-muted">Datos de los clientes para la factura.</p>
+            <a asp-controller="Clientes" asp-action="Index" class="btn btn-sm btn-outline-secondary">Abrir</a>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Inventario</h2>
+            <p class="text-muted">Existencias, movimientos y stock bajo.</p>
+            <a asp-controller="Inventario" asp-action="Index" class="btn btn-sm btn-outline-secondary">Abrir</a>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Ventas y facturas</h2>
+            <p class="text-muted">Registrar ventas y consultar sus facturas.</p>
+            <a asp-controller="Ventas" asp-action="Index" class="btn btn-sm btn-outline-secondary">Abrir</a>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Reportes</h2>
+            <p class="text-muted">Ventas por fecha, poco stock y más vendidos.</p>
+            <a asp-controller="Reportes" asp-action="Index" class="btn btn-sm btn-outline-secondary">Abrir</a>
+        </div></div>
+    </div>
+</div>
+
+<h2 class="h5">Integrantes - @grupo</h2>
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr><th>#</th><th>Integrante</th><th>Módulo</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>1</td><td>Moisés Quezada</td><td>Arquitectura y base de datos</td></tr>
+            <tr><td>2</td><td>Esther Severino</td><td>Categorías y clientes</td></tr>
+            <tr><td>3</td><td>Jean Carlos Núñez</td><td>Productos e inventario</td></tr>
+            <tr><td>4</td><td>Kenry Wallace</td><td>Facturación y consultas (ventas, factura y reportes)</td></tr>
+        </tbody>
+    </table>
 </div>

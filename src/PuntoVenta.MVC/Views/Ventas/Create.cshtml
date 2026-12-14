@@ -1,0 +1,385 @@
+@* Parte 4 - Facturación y consultas | Desarrollado por: Kenry Wallace *@
+@* Pantalla para registrar una venta: elegir el cliente, agregar productos con su cantidad y ver el subtotal de cada línea y el total ANTES de confirmar. *@
+@model PuntoVenta.Application.ViewModels.RegistrarVentaViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Nueva venta";
+    var productos = (List<PuntoVenta.Domain.Models.Producto>)ViewBag.Productos;
+}
+
+<header class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Nueva venta</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Ver ventas</a>
+</header>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">
+        <p class="mb-0"><strong>No se pudo registrar la venta.</strong> No se guardó nada.</p>
+        <div asp-validation-summary="All" class="mb-0 mt-2"></div>
+    </div>
+}
+
+<form asp-action="Create" method="post" id="formularioVenta">
+
+    @* fieldset / legend: agrupan los controles de cada paso; la legend es el título del grupo *@
+    <fieldset class="card card-body mb-3">
+        <legend class="h5 mb-3">1. Cliente</legend>
+        <div class="row">
+            <div class="col-md-6">
+                <label asp-for="ClienteId" class="form-label"></label>
+                <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
+                    <option value="">-- Seleccione un cliente --</option>
+                </select>
+                @* min-height: el espacio del mensaje queda reservado, así la página no "salta" cuando aparece o desaparece *@
+                <span asp-validation-for="ClienteId" class="text-danger d-block" style="min-height: 1.5em;"></span>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="card card-body mb-3">
+        <legend class="h5 mb-3">2. Agregar productos</legend>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-7">
+                <label for="productoSeleccionado" class="form-label">Producto</label>
+                <select id="productoSeleccionado" class="form-select">
+                    <option value="">-- Seleccione un producto --</option>
+                    @foreach (var p in productos)
+                    {
+                        <option value="@p.Id"
+                                data-nombre="@p.Nombre"
+                                data-precio="@p.Precio.ToString(CultureInfo.InvariantCulture)"
+                                data-stock="@p.Stock">@p.Nombre - RD$ @p.Precio.ToString("N2") (disponibles: @p.Stock)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="cantidadSeleccionada" class="form-label">Cantidad</label>
+                @* Sin min/step a propósito: la cantidad la valida el JavaScript de abajo (y luego el servidor) *@
+                <input id="cantidadSeleccionada" type="number" value="1" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <button type="button" id="botonAgregar" class="btn btn-success w-100">Agregar a la venta</button>
+            </div>
+        </div>
+
+        <p id="mensajeVenta" class="alert alert-warning mt-3 mb-0 d-none" role="alert"></p>
+
+        @if (productos.Count == 0)
+        {
+            <p class="alert alert-info mt-3 mb-0">
+                No hay productos con stock disponible. Agregue stock desde Productos o Inventario.
+            </p>
+        }
+    </fieldset>
+
+    <section class="card card-body mb-3" aria-labelledby="titulo-detalle-venta">
+        <h2 id="titulo-detalle-venta" class="h5 mb-3">3. Detalle de la venta</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <caption class="visually-hidden">Productos agregados a la venta, con el subtotal de cada línea y el total</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Producto</th>
+                        <th scope="col" class="text-end">Precio</th>
+                        <th scope="col" class="text-center">Cantidad</th>
+                        <th scope="col" class="text-end">Subtotal</th>
+                        <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoTabla"></tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="3" class="text-end fs-5">Total</th>
+                        @* output: elemento para mostrar el resultado de un cálculo (el JavaScript escribe aquí el total) *@
+                        <td class="text-end fs-5 fw-bold"><output id="celdaTotal">RD$ 0.00</output></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+    @* Aquí JavaScript crea los campos ocultos Productos[0].ProductoId, Productos[0].Cantidad, ... *@
+    <div id="camposOcultos"></div>
+
+    <div class="d-flex gap-2 mb-4">
+        <button type="submit" id="botonConfirmar" class="btn btn-primary btn-lg">Confirmar venta</button>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // ===== Pantalla de venta =====
+        // Las líneas de la venta se guardan en la lista "lineas". Cada vez que la lista cambia, se vuelve a dibujar la tabla (subtotales y total) y se crean los campos ocultos que se envían al servidor. 
+        // El servidor (VentaService) vuelve a validar todo: esta parte solo ayuda al usuario a ver los montos antes de confirmar.
+
+        const selectProducto = document.getElementById("productoSeleccionado");
+        const inputCantidad = document.getElementById("cantidadSeleccionada");
+        const botonAgregar = document.getElementById("botonAgregar");
+        const cuerpoTabla = document.getElementById("cuerpoTabla");
+        const celdaTotal = document.getElementById("celdaTotal");
+        const camposOcultos = document.getElementById("camposOcultos");
+        const mensaje = document.getElementById("mensajeVenta");
+        const formulario = document.getElementById("formularioVenta");
+        const selectCliente = document.getElementById("ClienteId");
+        const botonConfirmar = document.getElementById("botonConfirmar");
+
+        // Líneas que el servidor devolvió (cuando hubo un error al confirmar)
+        const lineasDelServidor = @Json.Serialize(Model.Productos);
+
+        // Cada línea: { productoId, nombre, precio, stock, cantidad }
+        const lineas = [];
+
+        function formatoDinero(valor) {
+            return "RD$ " + valor.toLocaleString("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function mostrarMensaje(texto) {
+            mensaje.textContent = texto;
+            if (texto === "") {
+                mensaje.classList.add("d-none");
+            } else {
+                mensaje.classList.remove("d-none");
+            }
+        }
+
+        // Busca el producto en la lista desplegable (ahí están su nombre, precio y stock)
+        function buscarOpcion(productoId) {
+            for (let i = 0; i < selectProducto.options.length; i++) {
+                if (selectProducto.options[i].value === String(productoId)) {
+                    return selectProducto.options[i];
+                }
+            }
+            return null;
+        }
+
+        function buscarLinea(productoId) {
+            for (let i = 0; i < lineas.length; i++) {
+                if (lineas[i].productoId === productoId) {
+                    return lineas[i];
+                }
+            }
+            return null;
+        }
+
+        // Agrega un producto a la venta. Si ya estaba, suma la cantidad (no repite la línea).
+        // Devuelve "" si todo salió bien, o el mensaje de error.
+        function agregarProducto(productoId, cantidad) {
+            const opcion = buscarOpcion(productoId);
+            if (opcion === null) {
+                return "Seleccione un producto.";
+            }
+            if (!Number.isInteger(cantidad) || cantidad <= 0) {
+                return "La cantidad debe ser un número entero mayor que 0.";
+            }
+
+            const stock = Number(opcion.dataset.stock);
+            const linea = buscarLinea(productoId);
+            const cantidadYaAgregada = linea === null ? 0 : linea.cantidad;
+
+            if (cantidadYaAgregada + cantidad > stock) {
+                let texto = "No hay suficiente stock de \"" + opcion.dataset.nombre + "\". Disponible: " + stock;
+                if (cantidadYaAgregada > 0) {
+                    texto = texto + " (ya agregó " + cantidadYaAgregada + ")";
+                }
+                return texto + ".";
+            }
+
+            if (linea === null) {
+                lineas.push({
+                    productoId: productoId,
+                    nombre: opcion.dataset.nombre,
+                    precio: Number(opcion.dataset.precio),
+                    stock: stock,
+                    cantidad: cantidad
+                });
+            } else {
+                linea.cantidad = cantidadYaAgregada + cantidad;
+            }
+            return "";
+        }
+
+        function crearCelda(texto, clase) {
+            const celda = document.createElement("td");
+            celda.textContent = texto;
+            celda.className = clase;
+            return celda;
+        }
+
+        // El nombre del producto identifica la fila: se crea como encabezado de fila (th scope="row")
+        function crearEncabezadoDeFila(texto) {
+            const celda = document.createElement("th");
+            celda.scope = "row";
+            celda.className = "fw-normal";
+            celda.textContent = texto;
+            return celda;
+        }
+
+        function crearBoton(texto, clase, titulo, alHacerClic) {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = clase;
+            boton.textContent = texto;
+            boton.title = titulo;
+            // aria-label: nombre del botón para lectores de pantalla (los botones "-" y "+" no se entienden solos)
+            boton.setAttribute("aria-label", titulo);
+            boton.addEventListener("click", alHacerClic);
+            return boton;
+        }
+
+        function crearCampoOculto(nombre, valor) {
+            const campo = document.createElement("input");
+            campo.type = "hidden";
+            campo.name = nombre;
+            campo.value = valor;
+            camposOcultos.appendChild(campo);
+        }
+
+        // Vuelve a dibujar la tabla, el total y los campos ocultos a partir de la lista "lineas"
+        function dibujar() {
+            cuerpoTabla.innerHTML = "";
+            camposOcultos.innerHTML = "";
+            let total = 0;
+
+            if (lineas.length === 0) {
+                const filaVacia = document.createElement("tr");
+                const celdaVacia = crearCelda("Todavía no ha agregado productos.", "text-center text-muted");
+                celdaVacia.colSpan = 5;
+                filaVacia.appendChild(celdaVacia);
+                cuerpoTabla.appendChild(filaVacia);
+            }
+
+            lineas.forEach(function (linea, indice) {
+                // Subtotal de la línea = precio x cantidad
+                const subtotal = linea.precio * linea.cantidad;
+                total = total + subtotal;
+
+                const fila = document.createElement("tr");
+                fila.appendChild(crearEncabezadoDeFila(linea.nombre));
+                fila.appendChild(crearCelda(formatoDinero(linea.precio), "text-end"));
+
+                // Cantidad con botones para restar y sumar
+                const celdaCantidad = document.createElement("td");
+                celdaCantidad.className = "text-center text-nowrap";
+                celdaCantidad.appendChild(crearBoton("-", "btn btn-sm btn-outline-secondary", "Restar uno", function () {
+                    if (linea.cantidad > 1) {
+                        linea.cantidad = linea.cantidad - 1;
+                        mostrarMensaje("");
+                        dibujar();
+                    }
+                }));
+                const textoCantidad = document.createElement("span");
+                textoCantidad.className = "mx-2 fw-bold";
+                textoCantidad.textContent = linea.cantidad;
+                celdaCantidad.appendChild(textoCantidad);
+                celdaCantidad.appendChild(crearBoton("+", "btn btn-sm btn-outline-secondary", "Sumar uno", function () {
+                    mostrarMensaje(agregarProducto(linea.productoId, 1));
+                    dibujar();
+                }));
+                fila.appendChild(celdaCantidad);
+
+                fila.appendChild(crearCelda(formatoDinero(subtotal), "text-end"));
+
+                const celdaQuitar = document.createElement("td");
+                celdaQuitar.className = "text-end";
+                celdaQuitar.appendChild(crearBoton("Quitar", "btn btn-sm btn-outline-danger", "Quitar de la venta", function () {
+                    lineas.splice(indice, 1);
+                    mostrarMensaje("");
+                    dibujar();
+                }));
+                fila.appendChild(celdaQuitar);
+
+                cuerpoTabla.appendChild(fila);
+
+                // Campos que llegan al servidor como RegistrarVentaViewModel.Productos
+                crearCampoOculto("Productos[" + indice + "].ProductoId", linea.productoId);
+                crearCampoOculto("Productos[" + indice + "].Cantidad", linea.cantidad);
+            });
+
+            celdaTotal.textContent = formatoDinero(total);
+        }
+
+        botonAgregar.addEventListener("click", function () {
+            let error = "";
+            if (selectProducto.value === "") {
+                error = "Seleccione un producto.";
+            } else {
+                error = agregarProducto(Number(selectProducto.value), Number(inputCantidad.value));
+            }
+
+            mostrarMensaje(error);
+            if (error === "") {
+                selectProducto.value = "";
+                inputCantidad.value = 1;
+                dibujar();
+            }
+        });
+
+        // Enter en la cantidad = "Agregar" (y no enviar el formulario por accidente)
+        inputCantidad.addEventListener("keydown", function (evento) {
+            if (evento.key === "Enter") {
+                evento.preventDefault();
+                botonAgregar.click();
+            }
+        });
+
+        formulario.addEventListener("submit", function (evento) {
+            let error = "";
+            if (selectCliente.value === "") {
+                error = "Seleccione un cliente.";
+            } else if (lineas.length === 0) {
+                error = "Agregue al menos un producto a la venta.";
+            } else {
+                for (let i = 0; i < lineas.length; i++) {
+                    if (lineas[i].cantidad > lineas[i].stock) {
+                        error = "No hay suficiente stock de \"" + lineas[i].nombre + "\". Disponible: " + lineas[i].stock + ".";
+                        break;
+                    }
+                }
+            }
+
+            if (error !== "") {
+                evento.preventDefault();
+                mostrarMensaje(error);
+                return;
+            }
+
+            // Evitar doble clic: que no se registre la misma venta dos veces
+            botonConfirmar.disabled = true;
+            botonConfirmar.textContent = "Guardando venta...";
+        });
+
+        // Si el usuario vuelve atrás con el navegador, reactivar el botón
+        window.addEventListener("pageshow", function () {
+            botonConfirmar.disabled = false;
+            botonConfirmar.textContent = "Confirmar venta";
+        });
+
+        // Recuperar las líneas que el servidor devolvió (si hubo un error al confirmar)
+        let seQuitaronProductos = false;
+        lineasDelServidor.forEach(function (item) {
+            const opcion = buscarOpcion(item.productoId);
+            if (opcion === null) {
+                seQuitaronProductos = true;
+                return;
+            }
+            if (item.cantidad >= 1 && buscarLinea(item.productoId) === null) {
+                lineas.push({
+                    productoId: item.productoId,
+                    nombre: opcion.dataset.nombre,
+                    precio: Number(opcion.dataset.precio),
+                    stock: Number(opcion.dataset.stock),
+                    cantidad: item.cantidad
+                });
+            }
+        });
+        if (seQuitaronProductos) {
+            mostrarMensaje("Algunos productos se quitaron de la venta porque ya no tienen stock.");
+        }
+
+        dibujar();
+    </script>
+}

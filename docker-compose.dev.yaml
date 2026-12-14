@@ -14,6 +14,12 @@ services:
       ASPNETCORE_HTTP_PORTS: 8080
       DOTNET_USE_POLLING_FILE_WATCHER: "true"
       DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER: "true"
+      # Comentario de Kenry: dentro de Docker, "localhost" es el propio contenedor de la app, no SQL Server. Por eso aquí la cadena de conexión apunta al servicio "sqlserver"
+      # de docker-compose.sql.yaml (este valor reemplaza al de appsettings.json).
+      ConnectionStrings__SqlServer: "Server=sqlserver,1433;Database=PuntoDeVenta;User Id=sa;Password=Itla12345#;TrustServerCertificate=True"
+
+    depends_on:
+      - sqlserver
 
     volumes:
       - ./src:/app/src
@@ -30,12 +36,7 @@ services:
 
     init: true
 
-    networks:
-      - puntoventa-dev-network
-
-networks:
-  puntoventa-dev-network:
-    driver: bridge
+# Comentario de Kenry: se quitó la red propia (puntoventa-dev-network). Con ella la app quedaba en una red distinta a la de SQL Server y no podía conectarse. Sin red propia, ambos servicios usan la red por defecto del proyecto y la app encuentra a "sqlserver" por su nombre.
 
 volumes:
   nuget-cache:

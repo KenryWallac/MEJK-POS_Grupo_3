@@ -19,8 +19,11 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Comentario de Kenry: se agregó la referencia explícita a Domain. El PDF indica
+       "Infrastructure a Application y Domain" (antes Domain llegaba solo de forma indirecta). -->
   <ItemGroup>
     <ProjectReference Include="..\PuntoVenta.Application\PuntoVenta.Application.csproj" />
+    <ProjectReference Include="..\PuntoVenta.Domain\PuntoVenta.Domain.csproj" />
   </ItemGroup>
 
 </Project>

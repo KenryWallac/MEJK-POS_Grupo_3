@@ -4,6 +4,7 @@ services:
     image: puntoventa:1.0
     container_name: puntoventa-app
 
+    # Si SQL Server todavía está iniciando, la app se reinicia sola hasta que pueda conectarse
     restart: unless-stopped
 
     ports:
@@ -12,9 +13,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
-
-    networks:
-      - puntoventa-network
+      # Comentario de Kenry: dentro de Docker la app debe conectarse al servicio "sqlserver" de docker-compose.sql.yaml ("localhost" sería el propio contenedor de la app).
+      ConnectionStrings__SqlServer: "Server=sqlserver,1433;Database=PuntoDeVenta;User Id=sa;Password=Itla12345#;TrustServerCertificate=True"
 
     init: true
 
@@ -27,6 +27,5 @@ services:
         max-size: "10m"
         max-file: "3"
 
-networks:
-  puntoventa-network:
-    driver: bridge
+# Comentario de Kenry: se quitó la red propia (puntoventa-network) para que la app y SQL Server queden en la misma red cuando se levantan juntos:
+# docker compose -f docker-compose.sql.yaml -f docker-compose.yaml up -d

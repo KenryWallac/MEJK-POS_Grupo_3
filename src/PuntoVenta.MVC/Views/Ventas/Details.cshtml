@@ -1,0 +1,77 @@
+@* Facturación y consultas | Desarrollado por: Kenry Wallace *@
+@* Detalle de una venta (solo lectura): las ventas confirmadas no se editan ni se eliminan. *@
+@model PuntoVenta.Domain.Models.Venta
+@using System.Globalization
+@{
+    ViewData["Title"] = "Detalle de la venta";
+}
+
+<header class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="mb-0">Venta #@Model.Id</h1>
+    <nav aria-label="Acciones de la venta">
+        <a asp-action="Factura" asp-route-id="@Model.Id" class="btn btn-primary">Ver / imprimir factura</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </nav>
+</header>
+
+<section class="card mb-3" aria-labelledby="titulo-datos-venta">
+    <div class="card-body">
+        <h2 id="titulo-datos-venta" class="visually-hidden">Datos de la venta</h2>
+        @* dl / dt / dd: lista de pares "dato: valor" *@
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Factura</dt>
+            <dd class="col-sm-9">@(Model.Factura != null ? Model.Factura.Numero : "-")</dd>
+
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9"><time datetime="@Model.Fecha.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture)">@Model.Fecha.ToString("dd/MM/yyyy hh:mm tt")</time></dd>
+
+            <dt class="col-sm-3">Cliente</dt>
+            <dd class="col-sm-9">@Model.Cliente.Nombre</dd>
+
+            <dt class="col-sm-3">Cédula / RNC</dt>
+            <dd class="col-sm-9">@Model.Cliente.CedulaRnc</dd>
+        </dl>
+    </div>
+</section>
+
+<section aria-labelledby="titulo-productos-venta">
+    <h2 id="titulo-productos-venta" class="h5">Productos vendidos</h2>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Productos de la venta #@Model.Id</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col" class="text-end">Cantidad</th>
+                    <th scope="col" class="text-end">Precio unitario</th>
+                    <th scope="col" class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var detalle in Model.Detalles)
+                {
+                    <tr>
+                        <th scope="row" class="fw-normal">@(detalle.Producto != null ? detalle.Producto.Nombre : "Producto #" + detalle.ProductoId)</th>
+                        <td class="text-end">@detalle.Cantidad</td>
+                        <td class="text-end text-nowrap">RD$ @detalle.PrecioUnitario.ToString("N2")</td>
+                        <td class="text-end text-nowrap">RD$ @detalle.Subtotal.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="3" class="text-end fs-5">Total</th>
+                    <td class="text-end fs-5 fw-bold text-nowrap">RD$ @Model.Total.ToString("N2")</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>
+
+@* aside: nota complementaria al contenido principal *@
+<aside class="alert alert-info">
+    <p class="mb-0">
+        Las ventas confirmadas no se pueden editar ni eliminar. El precio unitario es el que tenía
+        el producto al momento de la venta.
+    </p>
+</aside>

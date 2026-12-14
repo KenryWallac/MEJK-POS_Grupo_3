@@ -1,0 +1,95 @@
+@* Parte 4 - Facturación y consultas | Desarrollado por: Kenry Wallace *@
+@* Listado de ventas con fecha, cliente y total. Las ventas confirmadas no se editan ni se eliminan, por eso solo hay botones para ver el detalle y la factura. Incluye filtro por rango de fechas. *@
+@model IEnumerable<PuntoVenta.Domain.Models.Venta>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Ventas";
+    DateTime? desde = ViewBag.Desde;
+    DateTime? hasta = ViewBag.Hasta;
+    bool hayFiltro = desde.HasValue || hasta.HasValue;
+
+    string titulo = "Todas las ventas";
+    if (desde.HasValue && hasta.HasValue)
+    {
+        titulo = "Ventas del " + desde.Value.ToString("dd/MM/yyyy") + " al " + hasta.Value.ToString("dd/MM/yyyy");
+    }
+    else if (desde.HasValue)
+    {
+        titulo = "Ventas desde el " + desde.Value.ToString("dd/MM/yyyy");
+    }
+    else if (hasta.HasValue)
+    {
+        titulo = "Ventas hasta el " + hasta.Value.ToString("dd/MM/yyyy");
+    }
+}
+
+<header class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Ventas</h1>
+    <a asp-action="Create" class="btn btn-success">Nueva venta</a>
+</header>
+
+@if (TempData["Exito"] is string mensajeExito)
+{
+    <p class="alert alert-success" role="status">@mensajeExito</p>
+}
+
+@* role="search": formulario que filtra resultados *@
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3" role="search" aria-label="Filtrar ventas por rango de fechas">
+    <div class="col-md-3">
+        <label for="desde" class="form-label">Desde</label>
+        <input type="date" id="desde" name="desde" value="@(desde.HasValue ? desde.Value.ToString("yyyy-MM-dd") : "")" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label for="hasta" class="form-label">Hasta</label>
+        <input type="date" id="hasta" name="hasta" value="@(hasta.HasValue ? hasta.Value.ToString("yyyy-MM-dd") : "")" class="form-control" />
+    </div>
+    <div class="col-md-6">
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Ver todas</a>
+    </div>
+</form>
+
+<p class="alert alert-light border">
+    @titulo: <strong>@Model.Count()</strong> venta(s) por un total de <strong>RD$ @Model.Sum(v => v.Total).ToString("N2")</strong>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        @* caption: título de la tabla para lectores de pantalla (no se ve en la página) *@
+        <caption class="visually-hidden">@titulo</caption>
+        <thead>
+            <tr>
+                <th scope="col">Factura</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Cliente</th>
+                <th scope="col" class="text-end">Total</th>
+                <th scope="col" class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var venta in Model)
+            {
+                string numeroFactura = venta.Factura != null ? venta.Factura.Numero : "-";
+                <tr>
+                    @* El número de factura identifica la fila: por eso es un encabezado de fila (th scope="row") *@
+                    <th scope="row">@numeroFactura</th>
+                    <td><time datetime="@venta.Fecha.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture)">@venta.Fecha.ToString("dd/MM/yyyy hh:mm tt")</time></td>
+                    <td>@(venta.Cliente != null ? venta.Cliente.Nombre : "")</td>
+                    <td class="text-end text-nowrap">RD$ @venta.Total.ToString("N2")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@venta.Id" class="btn btn-sm btn-outline-secondary">Ver detalle<span class="visually-hidden"> de la venta @numeroFactura</span></a>
+                        <a asp-action="Factura" asp-route-id="@venta.Id" class="btn btn-sm btn-outline-primary">Factura<span class="visually-hidden"> @numeroFactura</span></a>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        @(hayFiltro ? "No hay ventas en ese rango de fechas." : "Todavía no hay ventas registradas.")
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

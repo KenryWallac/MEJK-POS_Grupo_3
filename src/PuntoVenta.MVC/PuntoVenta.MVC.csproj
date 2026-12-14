@@ -14,7 +14,10 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Comentario de Kenry: se agregó la referencia explícita a Application. El PDF indica
+       "Web referencia a Application e Infrastructure" (Infrastructure solo para registrar servicios en Program.cs). -->
   <ItemGroup>
+    <ProjectReference Include="..\PuntoVenta.Application\PuntoVenta.Application.csproj" />
     <ProjectReference Include="..\PuntoVenta.Infrastructure\PuntoVenta.Infrastructure.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,125 @@
+@* Parte 4 - Facturación y consultas | Desarrollado por: Kenry Wallace *@
+@* Factura lista para imprimir: datos del negocio, del cliente, número y fecha, tabla de productos (cantidad, precio y subtotal) y total a pagar. Los datos del negocio están en appsettings.json ("Negocio").
+Página sin el menú (Layout = null) para que al imprimir salga solo la factura. *@
+@model PuntoVenta.Domain.Models.Venta
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuracion
+@using System.Globalization
+@{
+    Layout = null;
+    var factura = Model.Factura!;
+    string nombreSistema = Configuracion["Sistema:Nombre"] ?? "Punto de Venta";
+    string grupo = Configuracion["Sistema:Grupo"] ?? "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Factura @factura.Numero - @nombreSistema</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body { background: #eef1f4; }
+        .hoja { max-width: 820px; margin: 0 auto 32px auto; background: #fff; padding: 36px 40px; border: 1px solid #d9dee3; border-radius: 6px; }
+        .negocio-nombre { font-size: 1.6rem; font-weight: 700; margin: 0; }
+        .titulo-factura { font-size: 1.5rem; font-weight: 700; letter-spacing: 2px; margin: 0; }
+        .bloque { border: 1px solid #dee2e6; border-radius: 6px; padding: 12px 16px; }
+        .etiqueta { color: #6c757d; font-size: .8rem; font-weight: 400; line-height: 1.5; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
+        /* Listas de datos (dl) en una sola línea: "Etiqueta valor" */
+        .datos-factura { margin: 0; }
+        .datos-factura dt, .datos-factura dd, .datos-cliente dt, .datos-cliente dd { display: inline; margin: 0; font-weight: 400; }
+        .datos-factura dt { color: #6c757d; }
+        .tabla-factura thead th { background: #f1f3f5; }
+        .total-pagar { font-size: 1.35rem; font-weight: 700; }
+        .pie { color: #6c757d; font-size: .85rem; }
+        @@page { margin: 12mm; }
+        @@media print {
+            body { background: #fff; }
+            .no-print { display: none !important; }
+            .hoja { border: none; margin: 0; padding: 0; max-width: none; }
+            .tabla-factura thead th { background: #f1f3f5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    @* Barra de acciones: no sale al imprimir (clase no-print) *@
+    <header class="no-print container py-3" style="max-width: 820px;">
+        @if (TempData["Exito"] is string mensajeExito)
+        {
+            <p class="alert alert-success mb-3" role="status">@mensajeExito</p>
+        }
+        <nav class="d-flex flex-wrap gap-2" aria-label="Acciones de la factura">
+            <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Ver detalle de la venta</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver a ventas</a>
+            <a asp-action="Create" class="btn btn-success ms-auto">Nueva venta</a>
+        </nav>
+    </header>
+
+    <main>
+        @* article: la factura es un documento completo e independiente *@
+        <article class="hoja" aria-labelledby="titulo-factura">
+            <header class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                @* address: datos de contacto de quien emite la factura (el negocio) *@
+                <address class="mb-0">
+                    <p class="negocio-nombre">@Configuracion["Negocio:Nombre"]</p>
+                    RNC: @Configuracion["Negocio:Rnc"]<br />
+                    @Configuracion["Negocio:Direccion"]<br />
+                    Tel.: @Configuracion["Negocio:Telefono"]
+                </address>
+                <div class="text-end">
+                    <h1 id="titulo-factura" class="titulo-factura">FACTURA</h1>
+                    <dl class="datos-factura">
+                        <div><dt>No.</dt> <dd><strong class="fs-5">@factura.Numero</strong></dd></div>
+                        <div><dt>Fecha:</dt> <dd><time datetime="@factura.Fecha.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture)">@factura.Fecha.ToString("dd/MM/yyyy hh:mm tt")</time></dd></div>
+                        <div><dt>Venta:</dt> <dd>#@Model.Id</dd></div>
+                    </dl>
+                </div>
+            </header>
+
+            <section class="bloque mb-4" aria-labelledby="titulo-cliente">
+                <h2 id="titulo-cliente" class="etiqueta">Cliente</h2>
+                <dl class="row mb-0 datos-cliente">
+                    <div class="col-sm-6"><dt class="visually-hidden">Nombre</dt><dd><strong>@Model.Cliente.Nombre</strong></dd></div>
+                    <div class="col-sm-6"><dt>Cédula / RNC:</dt> <dd>@Model.Cliente.CedulaRnc</dd></div>
+                    <div class="col-sm-6"><dt>Teléfono:</dt> <dd>@Model.Cliente.Telefono</dd></div>
+                    <div class="col-sm-6"><dt>Correo:</dt> <dd>@Model.Cliente.Correo</dd></div>
+                </dl>
+            </section>
+
+            <table class="table table-bordered tabla-factura align-middle">
+                <caption class="visually-hidden">Productos facturados</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Producto</th>
+                        <th scope="col" class="text-end" style="width: 15%;">Cantidad</th>
+                        <th scope="col" class="text-end" style="width: 20%;">Precio</th>
+                        <th scope="col" class="text-end" style="width: 20%;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var detalle in Model.Detalles)
+                    {
+                        <tr>
+                            <th scope="row" class="fw-normal">@(detalle.Producto != null ? detalle.Producto.Nombre : "Producto #" + detalle.ProductoId)</th>
+                            <td class="text-end">@detalle.Cantidad</td>
+                            <td class="text-end text-nowrap">RD$ @detalle.PrecioUnitario.ToString("N2")</td>
+                            <td class="text-end text-nowrap">RD$ @detalle.Subtotal.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="3" class="text-end total-pagar">TOTAL A PAGAR</th>
+                        <td class="text-end total-pagar text-nowrap">RD$ @factura.Total.ToString("N2")</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <footer class="text-center mt-4">
+                <p class="mb-1 fw-semibold">¡Gracias por su compra!</p>
+                <p class="pie mb-0">Factura generada automáticamente por @nombreSistema @(string.IsNullOrEmpty(grupo) ? "" : "- " + grupo)</p>
+            </footer>
+        </article>
+    </main>
+</body>
+</html>
