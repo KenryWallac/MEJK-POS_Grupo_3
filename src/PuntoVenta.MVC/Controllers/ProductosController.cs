@@ -15,6 +15,7 @@ public class ProductosController(IProductoService productos, ICategoriaService c
         ViewBag.Buscar = buscar;
         return View(lista.Where(p => (string.IsNullOrWhiteSpace(buscar) || p.Nombre.Contains(buscar, StringComparison.OrdinalIgnoreCase)) && (!categoriaId.HasValue || p.CategoriaId == categoriaId)).OrderBy(p => p.Nombre).ToList());
     }
+    // Carga las opciones del dropdown y los nombres para las vistas. Repetir la carga si falla el POST.
     private async Task CargarCategorias(int? id = null)
     {
         var lista = (await categorias.ObtenerTodasAsync()).ToList();
@@ -42,6 +43,7 @@ public class ProductosController(IProductoService productos, ICategoriaService c
         if (id <= 0 || id != model.Id) return BadRequest();
         return await Guardar(model, true);
     }
+    // Comparte el guardado de creación y edición. No enviar la entidad directamente desde el formulario.
     private async Task<IActionResult> Guardar(ProductoForm model, bool editar)
     {
         // Guardar solamente si los datos del formulario son válidos.
@@ -76,6 +78,7 @@ public class ProductosController(IProductoService productos, ICategoriaService c
         return p == null ? NotFound() : View(p);
     }
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    // La base de datos protege las referencias de ventas; conservar el manejo del error.
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         if (id <= 0) return NotFound();

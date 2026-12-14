@@ -6,6 +6,7 @@ using PuntoVenta.MVC.Models;
 namespace PuntoVenta.MVC.Controllers;
 public class CategoriasController(ICategoriaService categorias, IProductoService productos) : Controller
 {
+    // Cuenta productos por CategoriaId, no unidades de stock.
     public async Task<IActionResult> Index()
     {
         ViewBag.Conteos = (await productos.ObtenerTodosAsync()).GroupBy(p => p.CategoriaId).ToDictionary(g => g.Key, g => g.Count());
@@ -48,6 +49,7 @@ public class CategoriasController(ICategoriaService categorias, IProductoService
         ViewBag.Cantidad = (await productos.ObtenerTodosAsync()).Count(p => p.CategoriaId == id);
         return View(categoria);
     }
+    // Reutiliza la vista Create; el Id distingue creación de edición.
     public async Task<IActionResult> Edit(int id)
     {
         if (id <= 0) return NotFound();
@@ -56,6 +58,7 @@ public class CategoriasController(ICategoriaService categorias, IProductoService
         return View("Create", new CategoriaForm { Id = c.Id, Nombre = c.Nombre, Descripcion = c.Descripcion });
     }
     [HttpPost, ValidateAntiForgeryToken]
+    // El nombre puede conservarse al editar; excluir la propia categoría al buscar duplicados.
     public async Task<IActionResult> Edit(int id, CategoriaForm model)
     {
         if (id <= 0 || id != model.Id) return BadRequest();
@@ -89,6 +92,7 @@ public class CategoriasController(ICategoriaService categorias, IProductoService
         return View(c);
     }
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    // Comprobar asociaciones también en POST, aunque la vista oculte el botón.
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         if (id <= 0) return NotFound();

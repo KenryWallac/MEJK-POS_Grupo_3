@@ -6,6 +6,7 @@ using PuntoVenta.MVC.Models;
 namespace PuntoVenta.MVC.Controllers;
 public class InventarioController(IProductoService productos, ICategoriaService categorias) : Controller
 {
+    // Centraliza los filtros usados por el listado, reporte y CSV.
     public async Task<IActionResult> Index(string? buscar, int? categoriaId, string? estado)
     {
         var lista = (await productos.ObtenerTodosAsync()).ToList();
@@ -35,6 +36,7 @@ public class InventarioController(IProductoService productos, ICategoriaService 
         return View(new AjusteInventarioForm { Id = id });
     }
     [HttpPost, ValidateAntiForgeryToken]
+    // Releer el producto y validar en servidor. La vista previa JS no es una garantía de stock.
     public async Task<IActionResult> Ajustar(int id, AjusteInventarioForm model)
     {
         if (id <= 0 || id != model.Id) return BadRequest();
@@ -73,11 +75,13 @@ public class InventarioController(IProductoService productos, ICategoriaService 
         return View(model);
     }
 
+    // Reutiliza el listado filtrado; la vista calcula sus propios totales.
     public async Task<IActionResult> Reporte(string? buscar, int? categoriaId, string? estado)
     {
         var resultado = (ViewResult)await Index(buscar, categoriaId, estado);
         return View("Reporte", resultado.Model);
     }
+    // Exporta los mismos productos filtrados, con formato numérico independiente de la región.
     public async Task<IActionResult> ExportarCsv(string? buscar, int? categoriaId, string? estado)
     {
         var resultado = (ViewResult)await Index(buscar, categoriaId, estado);
