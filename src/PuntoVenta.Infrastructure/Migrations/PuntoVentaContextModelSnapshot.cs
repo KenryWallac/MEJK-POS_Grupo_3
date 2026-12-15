@@ -116,6 +116,13 @@ namespace PuntoVenta.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Emitida");
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("datetime2");
 

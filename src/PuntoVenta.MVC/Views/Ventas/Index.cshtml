@@ -33,6 +33,13 @@
     <p class="alert alert-success" role="status">@mensajeExito</p>
 }
 
+@if (TempData["Error"] is string mensajeError)
+{
+    <p class="alert alert-danger" role="alert">
+        @mensajeError
+    </p>
+}
+
 @* role="search": formulario que filtra resultados *@
 <form method="get" asp-action="Index" class="row g-2 align-items-end mb-3" role="search" aria-label="Filtrar ventas por rango de fechas">
     <div class="col-md-3">
@@ -77,8 +84,39 @@
                     <td>@(venta.Cliente != null ? venta.Cliente.Nombre : "")</td>
                     <td class="text-end text-nowrap">RD$ @venta.Total.ToString("N2")</td>
                     <td class="text-end text-nowrap">
-                        <a asp-action="Details" asp-route-id="@venta.Id" class="btn btn-sm btn-outline-secondary">Ver detalle<span class="visually-hidden"> de la venta @numeroFactura</span></a>
-                        <a asp-action="Factura" asp-route-id="@venta.Id" class="btn btn-sm btn-outline-primary">Factura<span class="visually-hidden"> @numeroFactura</span></a>
+
+                        <a asp-action="Details"
+                           asp-route-id="@venta.Id"
+                           class="btn btn-sm btn-outline-secondary">
+                            Ver detalle
+                        </a>
+
+                        <a asp-action="Factura"
+                           asp-route-id="@venta.Id"
+                           class="btn btn-sm btn-outline-primary">
+                            Factura
+                        </a>
+
+                        @if (venta.Factura?.Estado == "Emitida")
+                        {
+                            <form asp-action="Anular"
+                                  asp-route-id="@venta.Id"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('¿Está seguro de anular esta venta? Se devolverán los productos al inventario.');">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Anular
+                                </button>
+
+                            </form>
+                        }
+                        else if (venta.Factura?.Estado == "Anulada")
+                        {
+                            <span class="badge bg-danger">Anulada</span>
+                        }
+
                     </td>
                 </tr>
             }

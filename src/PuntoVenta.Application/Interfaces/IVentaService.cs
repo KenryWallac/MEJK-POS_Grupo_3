@@ -19,5 +19,6 @@ namespace PuntoVenta.Application.Interfaces
 
         // Comentario de Kenry: reporte de productos más vendidos.
         Task<List<ProductoMasVendidoViewModel>> ObtenerProductosMasVendidosAsync(int cantidad = 10);
+        Task AnularVentaAsync(int ventaId);
     }
 }

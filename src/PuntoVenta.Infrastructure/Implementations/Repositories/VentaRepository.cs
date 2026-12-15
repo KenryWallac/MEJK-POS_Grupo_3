@@ -122,5 +122,72 @@ namespace PuntoVenta.Infrastructure.Implementations.Repositories
                 .AsNoTracking()
                 .FirstOrDefaultAsync(v => v.Id == id);
         }
+        public async Task AnularAsync(int ventaId)
+        {
+            using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            try
+            {
+                // 1. Buscar la venta con sus detalles y factura.
+                // Se utiliza seguimiento de EF para poder modificar los registros.
+                var venta = await _context.Ventas
+                    .Include(v => v.Detalles)
+                        .ThenInclude(d => d.Producto)
+                    .Include(v => v.Factura)
+                    .FirstOrDefaultAsync(v => v.Id == ventaId);
+
+                if (venta == null)
+                {
+                    throw new InvalidOperationException(
+                        "La venta que intenta anular no existe.");
+                }
+
+                // 2. Verificar que tenga factura.
+                if (venta.Factura == null)
+                {
+                    throw new InvalidOperationException(
+                        "La venta no tiene una factura asociada.");
+                }
+
+                // 3. Evitar anular una factura dos veces.
+                if (venta.Factura.Estado == "Anulada")
+                {
+                    throw new InvalidOperationException(
+                        "Esta venta ya se encuentra anulada.");
+                }
+
+                // 4. Devolver al inventario las cantidades vendidas.
+                foreach (var detalle in venta.Detalles)
+                {
+                    var producto = await _context.Productos
+                        .FirstOrDefaultAsync(p => p.Id == detalle.ProductoId);
+
+                    if (producto == null)
+                    {
+                        throw new InvalidOperationException(
+                            $"No se encontró el producto con ID {detalle.ProductoId}.");
+                    }
+
+                    producto.Stock += detalle.Cantidad;
+                }
+
+                // 5. Cambiar el estado de la factura.
+                venta.Factura.Estado = "Anulada";
+
+                // 6. Guardar todos los cambios.
+                await _context.SaveChangesAsync();
+
+                // 7. Confirmar la transacción.
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                // Si algo falla, no se devuelve parcialmente el inventario.
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
     }
 }

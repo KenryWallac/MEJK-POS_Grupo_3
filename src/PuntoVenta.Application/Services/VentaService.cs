@@ -186,5 +186,16 @@ namespace PuntoVenta.Application.Services
                 .Take(cantidad)
                 .ToList();
         }
+
+        public async Task AnularVentaAsync(int ventaId)
+        {
+            if (ventaId <= 0)
+            {
+                throw new InvalidOperationException(
+                    "El identificador de la venta no es válido.");
+            }
+
+            await _ventaRepository.AnularAsync(ventaId);
+        }
     }
 }

@@ -23,6 +23,11 @@ namespace PuntoVenta.Infrastructure.Implementations.Configurations
                 .WithOne(v => v.Factura)
                 .HasForeignKey<Factura>(f => f.VentaId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(f => f.Estado)
+                .HasMaxLength(20)
+                .IsRequired()
+                .HasDefaultValue("Emitida");
         }
     }
 }

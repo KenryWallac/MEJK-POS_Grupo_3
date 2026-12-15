@@ -12,5 +12,6 @@ namespace PuntoVenta.Domain.Models
         public int VentaId { get; set; }
         public decimal Total { get; set; }
         public Venta Venta { get; set; } = null!;
+        public string Estado { get; set; } = "Emitida";
     }
 }

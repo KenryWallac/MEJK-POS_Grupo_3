@@ -11,6 +11,20 @@
     <nav aria-label="Acciones de la venta">
         <a asp-action="Factura" asp-route-id="@Model.Id" class="btn btn-primary">Ver / imprimir factura</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+        @if (Model.Factura?.Estado == "Emitida")
+        {
+            <form asp-action="Anular"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  class="d-inline"
+                  onsubmit="return confirm('¿Desea anular esta venta y devolver el inventario?');">
+
+                <button type="submit" class="btn btn-outline-danger">
+                    Anular venta
+                </button>
+
+            </form>
+        }
     </nav>
 </header>
 
@@ -21,6 +35,18 @@
         <dl class="row mb-0">
             <dt class="col-sm-3">Factura</dt>
             <dd class="col-sm-9">@(Model.Factura != null ? Model.Factura.Numero : "-")</dd>
+
+            <dt class="col-sm-3">Estado de factura</dt>
+            <dd class="col-sm-9">
+                @if (Model.Factura?.Estado == "Anulada")
+                {
+                    <span class="badge bg-danger">ANULADA</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">EMITIDA</span>
+                }
+            </dd>
 
             <dt class="col-sm-3">Fecha</dt>
             <dd class="col-sm-9"><time datetime="@Model.Fecha.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture)">@Model.Fecha.ToString("dd/MM/yyyy hh:mm tt")</time></dd>

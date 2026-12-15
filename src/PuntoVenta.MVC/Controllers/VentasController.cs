@@ -140,5 +140,30 @@ namespace PuntoVenta.MVC.Controllers
 
             ViewBag.Productos = productos;
         }
+
+        // POST: Ventas/Anular/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Anular(int id)
+        {
+            try
+            {
+                await _ventaService.AnularVentaAsync(id);
+
+                TempData["Exito"] =
+                    "La venta fue anulada correctamente y el inventario ha sido actualizado.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+            catch (Exception)
+            {
+                TempData["Error"] =
+                    "Ocurrió un error al anular la venta. No se realizaron cambios.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

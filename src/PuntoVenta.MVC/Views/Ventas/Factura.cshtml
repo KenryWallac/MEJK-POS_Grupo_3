@@ -68,6 +68,12 @@ Página sin el menú (Layout = null) para que al imprimir salga solo la factura.
                 </address>
                 <div class="text-end">
                     <h1 id="titulo-factura" class="titulo-factura">FACTURA</h1>
+                    @if (factura.Estado == "Anulada")
+                    {
+                        <div class="alert alert-danger text-center fw-bold mt-2">
+                            FACTURA ANULADA
+                        </div>
+                    }
                     <dl class="datos-factura">
                         <div><dt>No.</dt> <dd><strong class="fs-5">@factura.Numero</strong></dd></div>
                         <div><dt>Fecha:</dt> <dd><time datetime="@factura.Fecha.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture)">@factura.Fecha.ToString("dd/MM/yyyy hh:mm tt")</time></dd></div>
@@ -116,7 +122,16 @@ Página sin el menú (Layout = null) para que al imprimir salga solo la factura.
             </table>
 
             <footer class="text-center mt-4">
-                <p class="mb-1 fw-semibold">¡Gracias por su compra!</p>
+                @if (factura.Estado == "Anulada")
+                {
+                    <p class="text-danger fw-bold">
+                        ESTA FACTURA HA SIDO ANULADA
+                    </p>
+                }
+                else
+                {
+                    <p class="mb-1 fw-semibold">¡Gracias por su compra!</p>
+                }
                 <p class="pie mb-0">Factura generada automáticamente por @nombreSistema @(string.IsNullOrEmpty(grupo) ? "" : "- " + grupo)</p>
             </footer>
         </article>

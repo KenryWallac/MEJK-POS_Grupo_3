@@ -15,5 +15,7 @@ namespace PuntoVenta.Domain.Interfaces
 
         // Guarda la venta, sus detalles, la factura y el descuento de stock en una sola transacción.
         Task RegistrarAsync(Venta venta);
+
+        Task AnularAsync(int ventaId);
     }
 }

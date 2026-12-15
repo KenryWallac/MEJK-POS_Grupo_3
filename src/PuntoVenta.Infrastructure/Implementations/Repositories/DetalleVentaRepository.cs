@@ -28,6 +28,10 @@ namespace PuntoVenta.Infrastructure.Implementations.Repositories
         {
             return await _context.DetallesVenta
                 .Include(d => d.Producto)
+                .Include(d => d.Venta)
+                    .ThenInclude(v => v.Factura)
+                .Where(d => d.Venta.Factura != null
+                    && d.Venta.Factura.Estado == "Emitida")
                 .AsNoTracking()
                 .ToListAsync();
         }
